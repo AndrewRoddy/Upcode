@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  username      String     @unique
+  displayName   String
+  passwordHash  String
+  avatarColor   String     @default("#6366f1")
+  createdAt     DateTime   @default(now())
+  proposals     Proposal[]
+  votes         Vote[]
+  comments      Comment[]
+}
+
+model Proposal {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  category    String    @default("feature")
+  status      String    @default("open")
+  score       Int       @default(0)
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id])
+  votes       Vote[]
+  comments    Comment[]
+  wonAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Vote {
+  id         String   @id @default(cuid())
+  value      Int
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  proposalId String
+  proposal   Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, proposalId])
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  content    String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  proposalId String
+  proposal   Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  parentId   String?
+  createdAt  DateTime @default(now())
+}
